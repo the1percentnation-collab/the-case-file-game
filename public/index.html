@@ -1,0 +1,2546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1a1208">
+<title>Case File 2025-1117 — The Whitmore Investigation</title>
+<meta name="description" content="An unsolved case file from the world of Landed on You by Kailey Brown.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Caveat:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --desk: #1f1810;
+    --desk-deep: #110c06;
+    --folder: #c9a06b;
+    --folder-shadow: #8c6a3e;
+    --folder-edge: #7a5a30;
+    --paper: #f0e6cc;
+    --paper-aged: #ddc89a;
+    --paper-stained: #d4bd87;
+    --ink: #1f1814;
+    --ink-soft: #3a302a;
+    --ink-faded: rgba(31, 24, 20, 0.55);
+    --stamp-red: #8a1c1c;
+    --stamp-red-soft: rgba(138, 28, 28, 0.6);
+    --hand-blue: #1a3563;
+    --hand-blue-soft: rgba(26, 53, 99, 0.85);
+    --highlight: #f0d04a;
+    --paper-clip: #b0b0b0;
+    --tape: rgba(245, 235, 195, 0.55);
+    --tape-edge: rgba(180, 165, 110, 0.4);
+    --cream: #fdf9ed;
+
+    --type: 'Courier Prime', 'Courier New', monospace;
+    --typewriter: 'Special Elite', 'Courier Prime', monospace;
+    --hand: 'Caveat', cursive;
+    --ui: 'Inter', system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    background: var(--desk);
+    background-image:
+      radial-gradient(ellipse at center, rgba(80,50,20,0.25), transparent 70%),
+      repeating-linear-gradient(
+        85deg,
+        rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.04) 1px,
+        transparent 1px, transparent 4px
+      );
+    color: var(--ink);
+    font-family: var(--ui);
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  /* film grain */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 9999;
+    opacity: 0.08;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* vignette */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 9998;
+    background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.5) 100%);
+  }
+
+  #app { position: relative; z-index: 1; }
+
+  .screen { display: none; min-height: 100vh; min-height: 100dvh; }
+  .screen.active { display: block; }
+
+  /* ============================================================
+     PAPER & DOCUMENT BASE
+     ============================================================ */
+  .paper {
+    background: var(--paper);
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(170,140,90,0.08), transparent 40%),
+      radial-gradient(circle at 80% 80%, rgba(170,140,90,0.06), transparent 40%);
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.4),
+      0 8px 24px rgba(0,0,0,0.5),
+      inset 0 0 60px rgba(150,120,70,0.08);
+    position: relative;
+  }
+  .paper.aged { background: var(--paper-aged); }
+
+  /* paper texture — subtle fibers */
+  .paper::before {
+    content: '';
+    position: absolute; inset: 0;
+    pointer-events: none;
+    background-image:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0px, transparent 80px,
+        rgba(120,90,40,0.025) 80px, rgba(120,90,40,0.025) 81px
+      );
+  }
+
+  /* ============================================================
+     TITLE SCREEN — THE FOLDER ON THE DESK
+     ============================================================ */
+  .title-screen {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  .title-screen.active { display: flex; }
+
+  .folder-stack {
+    position: relative;
+    max-width: 540px;
+    width: 100%;
+    animation: folderEnter 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes folderEnter {
+    from { opacity: 0; transform: translateY(40px) rotate(-2deg); }
+    to { opacity: 1; transform: translateY(0) rotate(-1.5deg); }
+  }
+
+  /* the manila folder */
+  .folder {
+    background: linear-gradient(160deg, var(--folder) 0%, var(--folder-shadow) 100%);
+    padding: 4rem 2.5rem 5rem;
+    position: relative;
+    transform: rotate(-1.5deg);
+    box-shadow:
+      0 4px 8px rgba(0,0,0,0.3),
+      0 16px 40px rgba(0,0,0,0.6),
+      inset 4px 0 12px rgba(0,0,0,0.15),
+      inset -4px 0 12px rgba(0,0,0,0.15);
+    border-radius: 2px;
+  }
+
+  /* folder tab */
+  .folder::before {
+    content: 'CONFIDENTIAL';
+    position: absolute;
+    top: -22px;
+    right: 60px;
+    background: linear-gradient(160deg, var(--folder) 0%, var(--folder-shadow) 100%);
+    padding: 6px 28px 4px;
+    font-family: var(--typewriter);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: rgba(0,0,0,0.5);
+    border-radius: 4px 4px 0 0;
+    box-shadow:
+      0 -2px 6px rgba(0,0,0,0.2),
+      inset 0 1px 2px rgba(255,240,200,0.15);
+  }
+
+  /* texture */
+  .folder::after {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        90deg,
+        transparent 0px, transparent 8px,
+        rgba(0,0,0,0.04) 8px, rgba(0,0,0,0.04) 9px
+      );
+    pointer-events: none;
+    border-radius: 2px;
+  }
+
+  .folder-content {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .case-stamp {
+    display: inline-block;
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    color: rgba(0,0,0,0.6);
+    margin-bottom: 2rem;
+    padding: 8px 20px;
+    border: 2px solid rgba(0,0,0,0.4);
+    transform: rotate(-2deg);
+  }
+
+  .case-title {
+    font-family: var(--typewriter);
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.02em;
+  }
+
+  .case-subject {
+    font-family: var(--typewriter);
+    font-size: 0.85rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+
+  /* the big red UNSOLVED stamp */
+  .unsolved-stamp {
+    position: absolute;
+    top: 30%;
+    right: -10px;
+    transform: rotate(-12deg);
+    color: var(--stamp-red);
+    font-family: var(--typewriter);
+    font-size: 2.4rem;
+    letter-spacing: 0.1em;
+    padding: 1rem 1.5rem;
+    border: 5px solid var(--stamp-red);
+    box-shadow: inset 0 0 0 2px transparent;
+    opacity: 0.85;
+    pointer-events: none;
+    text-shadow: 0 0 1px rgba(138,28,28,0.5);
+    background: rgba(240,200,180,0.05);
+  }
+
+  .case-meta {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1.5rem;
+    font-family: var(--typewriter);
+    font-size: 0.75rem;
+    color: var(--ink);
+    text-align: left;
+    max-width: 320px;
+    margin: 0 auto 2.5rem;
+    letter-spacing: 0.05em;
+  }
+  .case-meta strong { color: rgba(0,0,0,0.55); font-weight: normal; }
+
+  .btn {
+    font-family: var(--ui);
+    font-weight: 600;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 1rem 2.2rem;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+    transition: all 200ms;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn.ghost:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .btn.red {
+    background: var(--stamp-red);
+    border-color: var(--stamp-red);
+    color: var(--paper);
+  }
+  .btn.red:hover {
+    background: var(--paper);
+    color: var(--stamp-red);
+  }
+
+  .title-credit {
+    margin-top: 2.5rem;
+    text-align: center;
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    color: rgba(240, 220, 180, 0.5);
+    letter-spacing: 0.2em;
+  }
+
+  /* ============================================================
+     BRIEF / EMAIL CAPTURE
+     ============================================================ */
+  .brief-screen {
+    display: none;
+    padding: 2rem 1rem 4rem;
+  }
+  .brief-screen.active { display: block; }
+
+  .brief-paper {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 3rem 2.5rem;
+    transform: rotate(-0.4deg);
+  }
+
+  .brief-paper::after {
+    /* paper clip */
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: 60px;
+    width: 24px;
+    height: 60px;
+    border: 3px solid var(--paper-clip);
+    border-bottom-color: transparent;
+    border-radius: 12px 12px 0 0;
+    transform: rotate(-8deg);
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+  }
+
+  .brief-header {
+    font-family: var(--typewriter);
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--ink-faded);
+    border-bottom: 1px solid var(--ink-faded);
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+    text-transform: uppercase;
+  }
+
+  .brief-body {
+    font-family: var(--typewriter);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .brief-body p { margin-bottom: 1.25rem; }
+  .brief-body .sig {
+    margin-top: 2rem;
+    font-family: var(--hand);
+    font-size: 1.8rem;
+    color: var(--hand-blue);
+    transform: rotate(-3deg);
+    display: inline-block;
+  }
+  .brief-body .sig-line {
+    font-family: var(--typewriter);
+    font-size: 0.75rem;
+    color: var(--ink-soft);
+    margin-top: -0.25rem;
+  }
+
+  .gate-form {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px dashed var(--ink-faded);
+  }
+  .gate-form .gate-label {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+  }
+  .gate-form .field { margin-bottom: 1.25rem; }
+  .gate-form label {
+    display: block;
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--ink-soft);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+  }
+  .gate-form input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--ink);
+    padding: 0.5rem 0;
+    font-family: var(--typewriter);
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .gate-form input:focus { outline: none; border-bottom-color: var(--stamp-red); }
+
+  .gate-fine {
+    font-family: var(--typewriter);
+    font-size: 0.65rem;
+    color: var(--ink-faded);
+    margin: 1rem 0 1.5rem;
+    line-height: 1.5;
+  }
+
+  /* ============================================================
+     DESK / MAIN INVESTIGATION VIEW
+     ============================================================ */
+  .desk-screen {
+    display: none;
+    padding-bottom: 5rem;
+  }
+  .desk-screen.active { display: block; }
+
+  .desk-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: linear-gradient(180deg, var(--desk-deep) 0%, rgba(31,24,16,0.9) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 1px solid rgba(200, 160, 100, 0.15);
+  }
+
+  .desk-title {
+    font-family: var(--typewriter);
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    color: rgba(240, 220, 180, 0.7);
+    text-transform: uppercase;
+  }
+
+  .desk-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: flex-end; }
+  .desk-actions button {
+    background: transparent;
+    color: rgba(240, 220, 180, 0.85);
+    border: 1px solid rgba(240, 220, 180, 0.3);
+    padding: 0.6rem 1rem;
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 200ms;
+  }
+  .desk-actions button:hover {
+    background: rgba(240, 220, 180, 0.1);
+    border-color: rgba(240, 220, 180, 0.7);
+  }
+  .desk-actions button.primary {
+    background: var(--stamp-red);
+    color: var(--paper);
+    border-color: var(--stamp-red);
+  }
+  .desk-actions button.primary:hover {
+    background: var(--paper);
+    color: var(--stamp-red);
+  }
+
+  .badge-count {
+    background: var(--stamp-red);
+    color: var(--paper);
+    padding: 2px 6px;
+    border-radius: 8px;
+    margin-left: 4px;
+    font-size: 0.65rem;
+  }
+
+  .desk-intro {
+    text-align: center;
+    padding: 3rem 1.5rem 2rem;
+    color: rgba(240, 220, 180, 0.85);
+  }
+  .desk-intro h2 {
+    font-family: var(--typewriter);
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    margin-bottom: 0.75rem;
+    color: rgba(240, 220, 180, 0.95);
+  }
+  .desk-intro p {
+    font-family: var(--typewriter);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto;
+    color: rgba(240, 220, 180, 0.7);
+    letter-spacing: 0.02em;
+  }
+
+  /* DOCUMENT GRID */
+  .doc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2rem;
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 1rem 1.5rem;
+  }
+
+  /* DOCUMENT THUMBNAIL CARD */
+  .doc-card {
+    position: relative;
+    cursor: pointer;
+    transition: transform 250ms cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 0;
+    background: none;
+    border: none;
+    text-align: left;
+    color: inherit;
+    font: inherit;
+  }
+  .doc-card:hover { transform: translateY(-6px) rotate(0deg) !important; }
+
+  .doc-thumb {
+    background: var(--paper);
+    aspect-ratio: 0.77;
+    padding: 1.5rem 1.25rem;
+    box-shadow:
+      0 1px 2px rgba(0,0,0,0.3),
+      0 12px 28px rgba(0,0,0,0.5);
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow 250ms;
+  }
+  .doc-card:hover .doc-thumb {
+    box-shadow:
+      0 2px 4px rgba(0,0,0,0.4),
+      0 20px 40px rgba(0,0,0,0.6);
+  }
+
+  /* paper-clip and tape decorations on thumbnails */
+  .doc-card:nth-child(3n) { transform: rotate(1.5deg); }
+  .doc-card:nth-child(3n+1) { transform: rotate(-1.2deg); }
+  .doc-card:nth-child(3n+2) { transform: rotate(0.6deg); }
+
+  .doc-thumb.aged { background: var(--paper-aged); }
+  .doc-thumb.stained { background: var(--paper-stained); }
+
+  /* tape strips */
+  .doc-card.taped .doc-thumb::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%) rotate(-3deg);
+    width: 80px;
+    height: 22px;
+    background: var(--tape);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    border-left: 1px solid var(--tape-edge);
+    border-right: 1px solid var(--tape-edge);
+  }
+
+  /* paper clip */
+  .doc-card.clipped .doc-thumb::after {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 30px;
+    width: 18px;
+    height: 50px;
+    border: 3px solid var(--paper-clip);
+    border-bottom-color: transparent;
+    border-radius: 9px 9px 0 0;
+    transform: rotate(-8deg);
+    box-shadow: 1px 1px 2px rgba(0,0,0,0.4);
+  }
+
+  .doc-type-label {
+    font-family: var(--typewriter);
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--ink-faded);
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(31, 24, 20, 0.2);
+  }
+
+  .doc-title-thumb {
+    font-family: var(--typewriter);
+    font-size: 1rem;
+    line-height: 1.3;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+  }
+
+  .doc-preview {
+    font-family: var(--typewriter);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 6;
+    -webkit-box-orient: vertical;
+  }
+
+  .doc-stamp-mini {
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    font-family: var(--typewriter);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--stamp-red);
+    border: 1px solid var(--stamp-red);
+    padding: 2px 6px;
+    transform: rotate(-8deg);
+    opacity: 0.7;
+  }
+
+  .doc-card.viewed .doc-thumb {
+    opacity: 0.75;
+  }
+  .doc-card.viewed .doc-thumb::after {
+    content: '✓';
+    position: absolute;
+    bottom: 0.5rem;
+    left: 0.75rem;
+    font-family: var(--typewriter);
+    color: var(--stamp-red);
+    font-size: 1.2rem;
+    border: none !important;
+    width: auto !important;
+    height: auto !important;
+    transform: none;
+  }
+  .doc-card.viewed.clipped .doc-thumb::after {
+    /* preserve clip but indicate viewed via outline */
+    content: '';
+  }
+  .doc-card.viewed .viewed-mark {
+    position: absolute;
+    bottom: 0.6rem;
+    left: 0.75rem;
+    font-family: var(--typewriter);
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--stamp-red);
+    z-index: 2;
+  }
+
+  /* ============================================================
+     DOCUMENT MODAL (FULL VIEW)
+     ============================================================ */
+  .doc-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(11, 8, 4, 0.92);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    overflow-y: auto;
+    padding: 2rem 1rem 4rem;
+  }
+  .doc-modal.active { display: block; }
+
+  .doc-modal-bar {
+    position: sticky;
+    top: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    margin: -2rem -1rem 1rem;
+    background: rgba(11, 8, 4, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 10;
+  }
+  .doc-modal-bar .doc-modal-label {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: rgba(240,220,180,0.7);
+  }
+  .doc-modal-bar .close-btn {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid rgba(240,220,180,0.4);
+    padding: 0.5rem 1rem;
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .doc-modal-bar .close-btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .doc-page {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 3.5rem 3rem;
+    transform: rotate(-0.3deg);
+    position: relative;
+  }
+
+  .doc-letterhead {
+    text-align: center;
+    padding-bottom: 1.25rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--ink);
+  }
+  .doc-letterhead .agency {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .doc-letterhead .doc-title {
+    font-family: var(--typewriter);
+    font-size: 1.4rem;
+    margin-top: 0.4rem;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+
+  .doc-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem 2rem;
+    margin-bottom: 1.5rem;
+    font-family: var(--typewriter);
+    font-size: 0.8rem;
+  }
+  .doc-fields .field-row {
+    border-bottom: 1px solid rgba(31,24,20,0.3);
+    padding: 0.3rem 0;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .doc-fields .label {
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    flex-shrink: 0;
+  }
+  .doc-fields .value { color: var(--ink); }
+
+  .doc-section-label {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin: 1.5rem 0 0.5rem;
+    border-bottom: 1px solid var(--ink-soft);
+    padding-bottom: 0.25rem;
+  }
+
+  .doc-body {
+    font-family: var(--typewriter);
+    font-size: 0.92rem;
+    line-height: 1.85;
+    color: var(--ink);
+  }
+  .doc-body p { margin-bottom: 1rem; }
+
+  .doc-body .hand-note,
+  .hand-note {
+    font-family: var(--hand);
+    color: var(--hand-blue);
+    font-size: 1.4rem;
+    line-height: 1.2;
+    display: block;
+    margin: 0.5rem 0;
+    transform: rotate(-1.5deg);
+    transform-origin: left;
+  }
+
+  .doc-body .redacted {
+    background: var(--ink);
+    color: var(--ink);
+    user-select: none;
+    padding: 0 4px;
+  }
+
+  .doc-stamp {
+    position: absolute;
+    color: var(--stamp-red);
+    font-family: var(--typewriter);
+    font-size: 1.4rem;
+    letter-spacing: 0.1em;
+    border: 3px solid var(--stamp-red);
+    padding: 0.5rem 1rem;
+    opacity: 0.75;
+    pointer-events: none;
+    text-shadow: 0 0 1px rgba(138,28,28,0.4);
+  }
+  .doc-stamp.tl { top: 2rem; left: 2rem; transform: rotate(-8deg); }
+  .doc-stamp.tr { top: 2rem; right: 2rem; transform: rotate(6deg); }
+  .doc-stamp.br { bottom: 2rem; right: 2rem; transform: rotate(-4deg); }
+  .doc-stamp.bl { bottom: 2rem; left: 2rem; transform: rotate(3deg); }
+  .doc-stamp.center { top: 35%; left: 50%; transform: translateX(-50%) rotate(-10deg); font-size: 2.6rem; opacity: 0.4; }
+
+  /* polaroid */
+  .polaroid {
+    background: #fff;
+    padding: 14px 14px 50px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    max-width: 320px;
+    margin: 1.5rem auto;
+    position: relative;
+    transform: rotate(-2deg);
+  }
+  .polaroid .photo-area {
+    background: linear-gradient(135deg, #2a2a2a 0%, #555 50%, #2a2a2a 100%);
+    aspect-ratio: 1;
+    position: relative;
+    overflow: hidden;
+  }
+  .polaroid .photo-area::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(circle at 30% 40%, rgba(180,160,140,0.3), transparent 50%),
+      radial-gradient(circle at 70% 70%, rgba(140,120,100,0.2), transparent 50%);
+  }
+  .polaroid .photo-area::after {
+    content: 'SURVEILLANCE IMAGE\AVISUAL CONFIRMATION';
+    white-space: pre;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255,255,255,0.4);
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-align: center;
+  }
+  .polaroid .caption {
+    font-family: var(--hand);
+    color: var(--hand-blue);
+    font-size: 1.3rem;
+    text-align: center;
+    margin-top: 8px;
+    line-height: 1.1;
+  }
+
+  /* handwritten yellow legal pad */
+  .legal-pad {
+    background: #f7e87a;
+    background-image: repeating-linear-gradient(
+      transparent 0px, transparent 30px,
+      rgba(180,140,40,0.2) 30px, rgba(180,140,40,0.2) 31px
+    );
+    border-left: 3px solid #c33;
+    padding: 2rem 2rem 2rem 3rem;
+    font-family: var(--hand);
+    color: var(--hand-blue);
+    font-size: 1.5rem;
+    line-height: 1.3;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    position: relative;
+  }
+  .legal-pad p { margin-bottom: 1rem; }
+  .legal-pad .scratch { text-decoration: line-through; opacity: 0.6; }
+  .legal-pad .underline { border-bottom: 2px solid var(--hand-blue); }
+
+  /* network diagram */
+  .network-doc {
+    padding: 2.5rem 2rem;
+    background: var(--paper);
+  }
+  .network-svg {
+    width: 100%;
+    max-width: 600px;
+    margin: 1rem auto;
+    display: block;
+  }
+  .network-svg text {
+    font-family: var(--typewriter);
+    font-size: 12px;
+    fill: var(--ink);
+  }
+  .network-svg .node-box {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 2;
+  }
+  .network-svg .node-suspect {
+    fill: rgba(138, 28, 28, 0.12);
+    stroke: var(--stamp-red);
+  }
+  .network-svg .connector {
+    stroke: var(--ink);
+    stroke-width: 1.5;
+    fill: none;
+  }
+  .network-svg .connector-suspect {
+    stroke: var(--stamp-red);
+    stroke-dasharray: 5,3;
+    stroke-width: 2;
+  }
+
+  /* phone log table */
+  .call-log {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--typewriter);
+    font-size: 0.85rem;
+    margin: 1rem 0;
+  }
+  .call-log th {
+    text-align: left;
+    padding: 0.5rem;
+    border-bottom: 2px solid var(--ink);
+    text-transform: uppercase;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+  }
+  .call-log td {
+    padding: 0.5rem;
+    border-bottom: 1px solid rgba(31,24,20,0.15);
+  }
+  .call-log tr.flagged td {
+    background: rgba(240, 208, 74, 0.25);
+  }
+  .call-log .highlight-tag {
+    color: var(--stamp-red);
+    font-weight: 700;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* news clipping */
+  .news-clipping {
+    padding: 2rem;
+    background: var(--paper-stained);
+  }
+  .news-masthead {
+    text-align: center;
+    border-bottom: 3px double var(--ink);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .news-masthead .name {
+    font-family: 'Times New Roman', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    letter-spacing: 0.05em;
+    color: var(--ink);
+  }
+  .news-masthead .date {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    margin-top: 0.25rem;
+  }
+  .news-headline {
+    font-family: 'Times New Roman', serif;
+    font-weight: 900;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: var(--ink);
+    margin: 1rem 0 0.5rem;
+  }
+  .news-subhead {
+    font-family: 'Times New Roman', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+  }
+  .news-byline {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .news-body {
+    font-family: 'Times New Roman', serif;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    column-count: 2;
+    column-gap: 1.5rem;
+    color: var(--ink);
+  }
+  .news-body p { margin-bottom: 0.75rem; }
+
+  /* ============================================================
+     NOTEBOOK / ACCUSATION
+     ============================================================ */
+  .accuse-modal, .solve-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    background: rgba(11, 8, 4, 0.94);
+    backdrop-filter: blur(8px);
+    overflow-y: auto;
+    padding: 2rem 1rem 4rem;
+  }
+  .accuse-modal.active, .solve-modal.active { display: block; }
+
+  .accuse-paper {
+    max-width: 640px;
+    margin: 2rem auto;
+    padding: 3rem 2.5rem;
+  }
+
+  .accuse-title {
+    font-family: var(--typewriter);
+    font-size: 1.8rem;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+  }
+  .accuse-sub {
+    font-family: var(--typewriter);
+    font-size: 0.8rem;
+    text-align: center;
+    color: var(--ink-soft);
+    margin-bottom: 2.5rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .accuse-q {
+    margin-bottom: 2rem;
+  }
+  .accuse-q-label {
+    font-family: var(--typewriter);
+    font-size: 0.9rem;
+    color: var(--ink);
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+  }
+  .accuse-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .accuse-option {
+    text-align: left;
+    background: transparent;
+    border: 1px solid rgba(31,24,20,0.3);
+    padding: 0.85rem 1rem;
+    font-family: var(--typewriter);
+    font-size: 0.85rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 200ms;
+  }
+  .accuse-option:hover {
+    border-color: var(--ink);
+    background: rgba(0,0,0,0.04);
+  }
+  .accuse-option.selected {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .accuse-submit-row {
+    display: flex;
+    gap: 1rem;
+    margin-top: 2rem;
+    justify-content: center;
+  }
+
+  /* SOLUTION REVEAL */
+  .solve-paper {
+    max-width: 680px;
+    margin: 2rem auto;
+    padding: 3rem 2.5rem;
+  }
+  .solve-paper.wrong { border-top: 8px solid var(--stamp-red); }
+  .solve-paper.right { border-top: 8px solid #2a6a3a; }
+
+  .solve-banner {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .solve-banner .stamp-text {
+    display: inline-block;
+    font-family: var(--typewriter);
+    font-size: 2rem;
+    letter-spacing: 0.15em;
+    padding: 0.6rem 1.4rem;
+    border: 4px solid;
+    transform: rotate(-3deg);
+  }
+  .solve-paper.wrong .stamp-text { color: var(--stamp-red); border-color: var(--stamp-red); }
+  .solve-paper.right .stamp-text { color: #2a6a3a; border-color: #2a6a3a; }
+
+  .solve-text {
+    font-family: var(--typewriter);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--ink);
+  }
+  .solve-text p { margin-bottom: 1rem; }
+  .solve-text strong { font-weight: 700; }
+
+  .review-list {
+    background: rgba(31, 24, 20, 0.05);
+    border-left: 3px solid var(--stamp-red);
+    padding: 1rem 1.25rem;
+    margin: 1.5rem 0;
+  }
+  .review-list-label {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--stamp-red);
+    margin-bottom: 0.5rem;
+  }
+  .review-list ul {
+    list-style: none;
+    font-family: var(--typewriter);
+    font-size: 0.85rem;
+  }
+  .review-list li {
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed rgba(31,24,20,0.15);
+  }
+  .review-list li:last-child { border: none; }
+  .review-list li::before { content: '› '; color: var(--stamp-red); }
+
+  .book-cta-block {
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    background: rgba(138, 28, 28, 0.08);
+    border: 1px solid var(--stamp-red);
+    text-align: center;
+  }
+  .book-cta-block .label {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--stamp-red);
+    margin-bottom: 0.75rem;
+  }
+  .book-cta-block .title {
+    font-family: var(--typewriter);
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+  }
+  .book-cta-block .btns {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  /* ============================================================
+     INSTRUCTIONS & HINTS MODALS
+     ============================================================ */
+  .info-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 250;
+    background: rgba(11, 8, 4, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    overflow-y: auto;
+    padding: 2rem 1rem 4rem;
+  }
+  .info-modal.active { display: block; }
+
+  .info-paper {
+    max-width: 580px;
+    margin: 2rem auto;
+    padding: 3rem 2.5rem;
+    transform: rotate(-0.3deg);
+    position: relative;
+  }
+
+  .info-paper-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: -3rem -2.5rem 1.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(11, 8, 4, 0.85);
+  }
+  .info-paper-bar .label {
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: rgba(240,220,180,0.7);
+  }
+  .info-paper-bar .close-btn {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid rgba(240,220,180,0.4);
+    padding: 0.5rem 1rem;
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .info-paper-bar .close-btn:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+
+  .info-title {
+    font-family: var(--typewriter);
+    font-size: 1.8rem;
+    color: var(--ink);
+    margin-bottom: 0.5rem;
+  }
+  .info-sub {
+    font-family: var(--typewriter);
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--ink-faded);
+  }
+
+  .info-step {
+    margin-bottom: 1.5rem;
+    display: grid;
+    grid-template-columns: 36px 1fr;
+    gap: 1rem;
+  }
+  .info-step-num {
+    font-family: var(--typewriter);
+    font-size: 1.4rem;
+    color: var(--stamp-red);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .info-step-body {
+    font-family: var(--typewriter);
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--ink);
+  }
+  .info-step-body strong { color: var(--ink); font-weight: 700; }
+
+  .info-foot {
+    margin-top: 2rem;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--ink-faded);
+    font-family: var(--typewriter);
+    font-size: 0.8rem;
+    color: var(--ink-soft);
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+
+  /* HINTS — styled as Cruz's note tabs */
+  .hint-section {
+    margin-bottom: 1.25rem;
+    background: rgba(31,24,20,0.04);
+    border-left: 3px solid var(--stamp-red);
+    padding: 1rem 1.25rem;
+  }
+  .hint-section-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .hint-section-label .q {
+    font-family: var(--typewriter);
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .hint-section-label .lvl {
+    font-family: var(--typewriter);
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--stamp-red);
+  }
+
+  .hint-revealed {
+    font-family: var(--hand);
+    color: var(--hand-blue);
+    font-size: 1.2rem;
+    line-height: 1.4;
+    margin: 0.5rem 0;
+    padding: 0.4rem 0;
+    border-bottom: 1px dashed rgba(26, 53, 99, 0.25);
+    animation: hintFade 400ms ease-out;
+  }
+  .hint-revealed:last-child { border-bottom: none; }
+  @keyframes hintFade {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hint-reveal-btn {
+    margin-top: 0.5rem;
+    background: transparent;
+    border: 1px solid var(--stamp-red);
+    color: var(--stamp-red);
+    padding: 0.5rem 0.9rem;
+    font-family: var(--typewriter);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 200ms;
+  }
+  .hint-reveal-btn:hover {
+    background: var(--stamp-red);
+    color: var(--paper);
+  }
+  .hint-reveal-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--stamp-red);
+  }
+
+  .hints-intro {
+    font-family: var(--typewriter);
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--ink);
+    margin-bottom: 2rem;
+    padding: 1rem 1.25rem;
+    background: rgba(232, 184, 108, 0.12);
+    border-left: 3px solid var(--hand-blue);
+  }
+  .hints-intro .sig {
+    display: block;
+    margin-top: 0.75rem;
+    font-family: var(--hand);
+    color: var(--hand-blue);
+    font-size: 1.5rem;
+    transform: rotate(-2deg);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    .doc-page, .accuse-paper, .solve-paper, .brief-paper {
+      padding: 2.5rem 1.5rem;
+    }
+    .doc-stamp.center { font-size: 1.6rem; }
+    .doc-stamp { font-size: 1rem; padding: 0.3rem 0.6rem; }
+    .news-body { column-count: 1; }
+    .desk-header { flex-wrap: wrap; gap: 0.5rem; padding: 0.75rem 1rem; }
+    .desk-title { font-size: 0.7rem; }
+    .desk-actions button { padding: 0.5rem 0.7rem; font-size: 0.6rem; }
+    .doc-fields { grid-template-columns: 1fr; }
+    .folder { padding: 3rem 1.5rem 4rem; }
+    .unsolved-stamp { font-size: 1.6rem; right: -5px; padding: 0.6rem 1rem; }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--desk-deep); }
+  ::-webkit-scrollbar-thumb { background: var(--folder); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ============================================================
+       SCREEN 1: TITLE / THE FOLDER
+       ============================================================ -->
+  <section class="screen title-screen active" id="screen-title">
+    <div class="folder-stack">
+      <div class="folder">
+        <div class="folder-content">
+          <div class="case-stamp">FILE NO. 2025-1117</div>
+          <h1 class="case-title">The Whitmore<br>Investigation</h1>
+          <div class="case-subject">Subject: Jonathan A. Whitmore</div>
+
+          <div class="case-meta">
+            <strong>Status</strong><span>Death ruled accidental</span>
+            <strong>Date of Incident</strong><span>March 9, 2025</span>
+            <strong>Investigator</strong><span>D. Cruz, Private</span>
+            <strong>Days Open</strong><span>42</span>
+          </div>
+
+          <button class="btn red" onclick="openBrief()">Open the File</button>
+        </div>
+        <div class="unsolved-stamp">UNSOLVED</div>
+      </div>
+      <div class="title-credit">From the world of LANDED ON YOU<br>by Kailey Brown</div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 2: BRIEF FROM DAMIEN
+       ============================================================ -->
+  <section class="screen brief-screen" id="screen-brief">
+    <div class="paper brief-paper">
+      <div class="brief-header">
+        FROM: D. CRUZ &nbsp;·&nbsp; TO: ANALYST &nbsp;·&nbsp; PRIVATE &amp; CONFIDENTIAL
+      </div>
+      <div class="brief-body">
+        <p>I've been working this case for six weeks. The official cause of death is single-vehicle accident on an empty state highway at 2 AM. Tennessee Highway Patrol closed the file inside 72 hours.</p>
+        <p>The man who died was not careless. He had reason to fear what came for him. He called me the night before. I've been building the case ever since.</p>
+        <p>I'm not handing this to his sister until someone outside the family reads it the way I read it. I trust your eyes. Read everything. Take your time.</p>
+        <p>Three questions when you're done. <strong>Was it murder. Who did it. How.</strong></p>
+        <p>Get it right and we move. Get it wrong and I keep building.</p>
+        <p class="sig">D. Cruz</p>
+        <p class="sig-line">DAMIEN CRUZ &nbsp;·&nbsp; PRIVATE SECURITY &nbsp;·&nbsp; SAVANNAH</p>
+      </div>
+
+      <form class="gate-form" onsubmit="submitGate(event)">
+        <div class="gate-label">◇ Analyst Sign-In Required</div>
+        <div class="field">
+          <label for="player-name">Analyst Name</label>
+          <input type="text" id="player-name" placeholder="First name" required autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label for="player-email">Secure Contact</label>
+          <input type="email" id="player-email" placeholder="you@email.com" required autocomplete="email">
+        </div>
+        <p class="gate-fine">Your sign-in lets D. Cruz send the closing brief when you finish. You'll also get a note from the author when the next case opens. Unsubscribe anytime.</p>
+        <button type="submit" class="btn">Sign In &amp; Open File</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 3: THE DESK / DOCUMENT GRID
+       ============================================================ -->
+  <section class="screen desk-screen" id="screen-desk">
+    <header class="desk-header">
+      <div class="desk-title">FILE 2025-1117 · WHITMORE</div>
+      <div class="desk-actions">
+        <button onclick="openInstructions()">How to Play</button>
+        <button onclick="openHints()">Hints</button>
+        <button id="reviewed-counter">Reviewed <span class="badge-count" id="reviewed-count">0</span></button>
+        <button class="primary" onclick="openAccuse()">Submit Findings</button>
+      </div>
+    </header>
+
+    <div class="desk-intro">
+      <h2>The Whitmore File</h2>
+      <p>Twelve pieces of evidence. Read them in any order. When you're ready, submit your findings to D. Cruz. He needs three answers: who, why, and how.</p>
+    </div>
+
+    <div class="doc-grid" id="doc-grid"></div>
+  </section>
+
+  <!-- ============================================================
+       DOC MODAL
+       ============================================================ -->
+  <div class="doc-modal" id="doc-modal">
+    <div class="doc-modal-bar">
+      <div class="doc-modal-label" id="doc-modal-label">DOCUMENT</div>
+      <button class="close-btn" onclick="closeDoc()">Close ✕</button>
+    </div>
+    <div id="doc-modal-content"></div>
+  </div>
+
+  <!-- ============================================================
+       ACCUSE MODAL
+       ============================================================ -->
+  <div class="accuse-modal" id="accuse-modal">
+    <div class="paper accuse-paper">
+      <div class="doc-modal-bar" style="margin: -3rem -2.5rem 1.5rem;">
+        <div class="doc-modal-label">SUBMIT FINDINGS</div>
+        <button class="close-btn" onclick="closeAccuse()">Cancel ✕</button>
+      </div>
+      <h2 class="accuse-title">Findings Report</h2>
+      <p class="accuse-sub">Three Answers. One Submission.</p>
+
+      <div class="accuse-q">
+        <div class="accuse-q-label">1. Was this an accident or a homicide?</div>
+        <div class="accuse-options" data-q="verdict">
+          <button class="accuse-option" data-val="accident">Accidental death. The official ruling stands.</button>
+          <button class="accuse-option" data-val="homicide">Homicide. Staged as a single-vehicle accident.</button>
+        </div>
+      </div>
+
+      <div class="accuse-q">
+        <div class="accuse-q-label">2. Who is responsible?</div>
+        <div class="accuse-options" data-q="who">
+          <button class="accuse-option" data-val="elizabeth">Elizabeth Whitmore — Jonathan's mother, COO of Whitmore Investments</button>
+          <button class="accuse-option" data-val="james">James Whitmore — Jonathan's father, CEO of Whitmore Investments</button>
+          <button class="accuse-option" data-val="charles">Charles Whitmore — Jonathan's grandfather, founder of Whitmore Investments</button>
+          <button class="accuse-option" data-val="hargrove">Marcus Hargrove — Senior board member, Whitmore Investments</button>
+          <button class="accuse-option" data-val="hayes">Hayes Caldwell — Federal contact, Jonathan's friend</button>
+          <button class="accuse-option" data-val="unknown">Unknown third party. Insufficient evidence.</button>
+        </div>
+      </div>
+
+      <div class="accuse-q">
+        <div class="accuse-q-label">3. Why?</div>
+        <div class="accuse-options" data-q="why">
+          <button class="accuse-option" data-val="fraud">To prevent Jonathan from exposing financial fraud at Whitmore Investments</button>
+          <button class="accuse-option" data-val="succession">To control the line of succession at Whitmore Investments</button>
+          <button class="accuse-option" data-val="personal">A personal dispute unrelated to the company</button>
+          <button class="accuse-option" data-val="blackmail">To prevent disclosure of a non-financial secret</button>
+        </div>
+      </div>
+
+      <div class="accuse-q">
+        <div class="accuse-q-label">4. How was it done?</div>
+        <div class="accuse-options" data-q="how">
+          <button class="accuse-option" data-val="thirdparty">Hired a third-party security firm through shell companies to stage the accident</button>
+          <button class="accuse-option" data-val="hands">Committed the act personally</button>
+          <button class="accuse-option" data-val="contract">Hired a lone contractor through direct payment</button>
+          <button class="accuse-option" data-val="poison">Poisoned Jonathan and staged the crash post-mortem</button>
+        </div>
+      </div>
+
+      <div class="accuse-submit-row">
+        <button class="btn ghost" onclick="closeAccuse()">Keep Reviewing</button>
+        <button class="btn red" onclick="submitAccusation()">Submit to D. Cruz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SOLUTION MODAL
+       ============================================================ -->
+  <div class="solve-modal" id="solve-modal">
+    <div class="paper solve-paper" id="solve-paper">
+      <div class="solve-banner">
+        <div class="stamp-text" id="solve-stamp">CASE CLOSED</div>
+      </div>
+      <div class="solve-text" id="solve-text"></div>
+      <div id="solve-actions" style="text-align:center; margin-top:1.5rem;"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       INSTRUCTIONS MODAL
+       ============================================================ -->
+  <div class="info-modal" id="instructions-modal">
+    <div class="paper info-paper">
+      <div class="info-paper-bar">
+        <div class="label">D. CRUZ · ANALYST BRIEFING</div>
+        <button class="close-btn" onclick="closeInstructions()">Close ✕</button>
+      </div>
+      <h2 class="info-title">How To Read This File</h2>
+      <div class="info-sub">Estimated review time: 25 to 40 minutes</div>
+
+      <div class="info-step">
+        <div class="info-step-num">1</div>
+        <div class="info-step-body">
+          <strong>Read every document.</strong> Tap any item on the desk to open it. You can read them in any order. Close a document with the X in the top right or the Escape key. Reviewed documents get a red check mark in the corner.
+        </div>
+      </div>
+
+      <div class="info-step">
+        <div class="info-step-num">2</div>
+        <div class="info-step-body">
+          <strong>Form your read.</strong> The truth is in the file. The coroner. The witnesses. The financial trail. The handwritten notes in the margins are mine. Trust them. Look for what does not add up.
+        </div>
+      </div>
+
+      <div class="info-step">
+        <div class="info-step-num">3</div>
+        <div class="info-step-body">
+          <strong>Submit your findings.</strong> When you are ready, hit Submit Findings. I will ask four questions. Was it murder. Who did it. Why. How. Pick one option for each.
+        </div>
+      </div>
+
+      <div class="info-step">
+        <div class="info-step-num">4</div>
+        <div class="info-step-body">
+          <strong>Wrong answer? I send notes.</strong> I will point you back to the documents you skipped or misread. Resubmit when you have taken another pass. There is no penalty for trying again.
+        </div>
+      </div>
+
+      <div class="info-step">
+        <div class="info-step-num">5</div>
+        <div class="info-step-body">
+          <strong>Stuck? Use Hints.</strong> Three progressive nudges per question. I will not hand you the answer, but I will narrow the room.
+        </div>
+      </div>
+
+      <div class="info-foot">
+        — D. Cruz, Private Security, Savannah
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       HINTS MODAL
+       ============================================================ -->
+  <div class="info-modal" id="hints-modal">
+    <div class="paper info-paper">
+      <div class="info-paper-bar">
+        <div class="label">D. CRUZ · INVESTIGATOR NUDGES</div>
+        <button class="close-btn" onclick="closeHints()">Close ✕</button>
+      </div>
+      <h2 class="info-title">Need a Nudge?</h2>
+      <div class="info-sub">Three Levels Per Question · Use Sparingly</div>
+
+      <div class="hints-intro">
+        Pick the question you are stuck on. I will give you a soft nudge first. If that is not enough, ask again. I will narrow it. Third level gets you almost there. I never hand it to you outright.
+        <span class="sig">— DC</span>
+      </div>
+
+      <div class="hint-section" data-hint="verdict">
+        <div class="hint-section-label">
+          <span class="q">Q1 — Was it murder or an accident?</span>
+          <span class="lvl" id="lvl-verdict">0 / 3 revealed</span>
+        </div>
+        <div class="hints-list" id="hints-verdict"></div>
+        <button class="hint-reveal-btn" onclick="revealHint('verdict')" id="btn-verdict">Reveal first nudge</button>
+      </div>
+
+      <div class="hint-section" data-hint="who">
+        <div class="hint-section-label">
+          <span class="q">Q2 — Who is responsible?</span>
+          <span class="lvl" id="lvl-who">0 / 3 revealed</span>
+        </div>
+        <div class="hints-list" id="hints-who"></div>
+        <button class="hint-reveal-btn" onclick="revealHint('who')" id="btn-who">Reveal first nudge</button>
+      </div>
+
+      <div class="hint-section" data-hint="why">
+        <div class="hint-section-label">
+          <span class="q">Q3 — Why?</span>
+          <span class="lvl" id="lvl-why">0 / 3 revealed</span>
+        </div>
+        <div class="hints-list" id="hints-why"></div>
+        <button class="hint-reveal-btn" onclick="revealHint('why')" id="btn-why">Reveal first nudge</button>
+      </div>
+
+      <div class="hint-section" data-hint="how">
+        <div class="hint-section-label">
+          <span class="q">Q4 — How was it done?</span>
+          <span class="lvl" id="lvl-how">0 / 3 revealed</span>
+        </div>
+        <div class="hints-list" id="hints-how"></div>
+        <button class="hint-reveal-btn" onclick="revealHint('how')" id="btn-how">Reveal first nudge</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+const state = {
+  playerName: '',
+  playerEmail: '',
+  viewed: new Set(),
+  selections: { verdict: null, who: null, why: null, how: null },
+};
+
+// ============================================================
+// DOCUMENT DATA
+// ============================================================
+const documents = [
+
+  // 1. POLICE REPORT
+  {
+    id: 'police-report',
+    type: 'POLICE REPORT',
+    title: 'Tennessee Highway Patrol — Incident #25-0309-447',
+    decoration: 'clipped',
+    preview: 'Single-vehicle accident. State Route 96, milepost 14.2. Time of incident: approximately 02:14 hours. Driver: WHITMORE, JONATHAN A...',
+    render: () => renderPoliceReport()
+  },
+
+  // 2. CORONER
+  {
+    id: 'coroner',
+    type: 'CORONER',
+    title: 'Office of the Medical Examiner — Davidson County',
+    decoration: '',
+    preview: 'Subject: WHITMORE, JONATHAN A. Cause: Blunt force trauma consistent with vehicular collision. NOTE ANOMALY at examination point three...',
+    render: () => renderCoroner()
+  },
+
+  // 3. NEWS
+  {
+    id: 'news',
+    type: 'NEWSPRINT',
+    title: 'The Tennessean — March 11, 2025',
+    decoration: 'taped',
+    aged: true,
+    preview: 'WHITMORE INVESTMENTS HEIR KILLED IN TRAGIC ACCIDENT. Family asks for privacy. Funeral services Wednesday...',
+    render: () => renderNews()
+  },
+
+  // 4. JONATHAN VOICEMAIL
+  {
+    id: 'voicemail',
+    type: 'TRANSCRIPT',
+    title: 'Voicemail Recovery — D. Cruz Mobile',
+    decoration: '',
+    stamp: 'EVIDENCE',
+    preview: 'Recovered voicemail from victim to D. Cruz. Timestamp: 03/08/2025 23:47:31. Duration: 02:14. Subject discusses unspecified concerns...',
+    render: () => renderVoicemail()
+  },
+
+  // 5. HANDWRITTEN NOTE
+  {
+    id: 'handwritten-note',
+    type: 'HANDWRITTEN',
+    title: "Jonathan's Note — Found w/ Sealed Package",
+    decoration: 'clipped',
+    preview: 'Yellow legal pad. Submitted by D. Cruz from sealed package received via courier 03/02/2025, one week prior to incident. Original retained...',
+    render: () => renderHandwrittenNote()
+  },
+
+  // 6. PHONE LOG
+  {
+    id: 'phone-log',
+    type: 'PHONE RECORD',
+    title: 'Jonathan Whitmore — Final 72 Hours',
+    decoration: '',
+    preview: 'Carrier-issued call log for subject\'s primary line. Period: 03/06 00:00 — 03/09 02:14. Flagged entries highlighted for review...',
+    render: () => renderPhoneLog()
+  },
+
+  // 7. DAY 11 PHOTO
+  {
+    id: 'day11-photo',
+    type: 'PHOTOGRAPH',
+    title: 'Day 11 — Whitmore Investments Lobby',
+    decoration: 'taped',
+    stamp: 'KEY',
+    preview: 'Surveillance image obtained during independent investigation. Building lobby, north entrance. Date timestamp: 02/26/2025 — eleven days before victim\'s death...',
+    render: () => renderPhoto()
+  },
+
+  // 8. WITNESS B (DENISE)
+  {
+    id: 'witness-b',
+    type: 'STATEMENT',
+    title: 'Witness Statement — Witness B',
+    decoration: 'clipped',
+    preview: 'Source: Senior administrative assistant, Whitmore Investments. Tenure: 31 years. Identity redacted at witness request. Statement collected 03/24/2025...',
+    render: () => renderWitnessB()
+  },
+
+  // 9. WITNESS C (CHARLES)
+  {
+    id: 'witness-c',
+    type: 'STATEMENT',
+    title: 'Witness Statement — C. Whitmore',
+    decoration: '',
+    preview: 'Source: Charles Whitmore, founder and former Chairman, Whitmore Investments. Patriarch of family. Statement collected 04/02/2025 at private residence...',
+    render: () => renderWitnessC()
+  },
+
+  // 10. CEASE AND DESIST
+  {
+    id: 'cease',
+    type: 'LEGAL FILING',
+    title: 'Cease &amp; Desist — Whitmore Counsel',
+    decoration: '',
+    stamp: 'INTENT',
+    preview: 'Formal cease and desist letter. Issued to: D. Cruz. Issued by: counsel for Whitmore Investments. Sent: 04/14/2025 — five weeks into independent investigation...',
+    render: () => renderCease()
+  },
+
+  // 11. SHELL DIAGRAM
+  {
+    id: 'shell-diagram',
+    type: 'INVESTIGATOR NOTE',
+    title: 'Shell Company Network — D. Cruz, Hand-Drawn',
+    decoration: 'clipped',
+    preview: 'Reconstructed corporate structure underlying suspect transactions. Source materials cross-referenced with founding documents provided by Witness C...',
+    render: () => renderShellDiagram()
+  },
+
+  // 12. TIMELINE
+  {
+    id: 'timeline',
+    type: 'INVESTIGATOR NOTE',
+    title: 'D. Cruz — Case Timeline, Forty-Two Days',
+    decoration: '',
+    preview: 'Personal investigative notes. Yellow legal pad. Compressed timeline of major milestones in independent investigation. Day Zero: phone call from Atlanta...',
+    render: () => renderTimeline()
+  },
+];
+
+// ============================================================
+// SCREEN MANAGEMENT
+// ============================================================
+function openBrief() {
+  document.getElementById('screen-title').classList.remove('active');
+  document.getElementById('screen-brief').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function submitGate(e) {
+  e.preventDefault();
+  state.playerName = document.getElementById('player-name').value.trim();
+  state.playerEmail = document.getElementById('player-email').value.trim();
+  console.log('[Capture]', state.playerName, state.playerEmail);
+
+  document.getElementById('screen-brief').classList.remove('active');
+  document.getElementById('screen-desk').classList.add('active');
+  renderDocGrid();
+  window.scrollTo(0, 0);
+}
+
+function renderDocGrid() {
+  const grid = document.getElementById('doc-grid');
+  grid.innerHTML = '';
+  documents.forEach((doc) => {
+    const card = document.createElement('button');
+    card.className = 'doc-card';
+    if (doc.decoration === 'clipped') card.classList.add('clipped');
+    if (doc.decoration === 'taped') card.classList.add('taped');
+    if (state.viewed.has(doc.id)) card.classList.add('viewed');
+
+    let thumbClass = 'doc-thumb';
+    if (doc.aged) thumbClass += ' aged';
+
+    let stampHTML = '';
+    if (doc.stamp) stampHTML = '<div class="doc-stamp-mini">' + doc.stamp + '</div>';
+
+    let viewedHTML = '';
+    if (state.viewed.has(doc.id)) viewedHTML = '<div class="viewed-mark">REVIEWED</div>';
+
+    card.innerHTML =
+      '<div class="' + thumbClass + '">' +
+        '<div class="doc-type-label">' + doc.type + '</div>' +
+        '<div class="doc-title-thumb">' + doc.title + '</div>' +
+        '<div class="doc-preview">' + doc.preview + '</div>' +
+        stampHTML +
+        viewedHTML +
+      '</div>';
+
+    card.onclick = () => openDoc(doc.id);
+    grid.appendChild(card);
+  });
+}
+
+function openDoc(id) {
+  const doc = documents.find(d => d.id === id);
+  if (!doc) return;
+  state.viewed.add(id);
+  updateReviewedCounter();
+  document.getElementById('doc-modal-label').textContent = doc.type + ' — ' + doc.title.replace(/&amp;/g, '&');
+  document.getElementById('doc-modal-content').innerHTML = doc.render();
+  document.getElementById('doc-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => window.scrollTo(0, 0), 0);
+  // also reset modal scroll
+  document.getElementById('doc-modal').scrollTop = 0;
+}
+
+function closeDoc() {
+  document.getElementById('doc-modal').classList.remove('active');
+  document.body.style.overflow = '';
+  renderDocGrid();
+}
+
+function updateReviewedCounter() {
+  document.getElementById('reviewed-count').textContent = state.viewed.size;
+}
+
+// ============================================================
+// DOCUMENT RENDERERS
+// ============================================================
+
+function renderPoliceReport() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-stamp tr">CLOSED</div>
+      <div class="doc-letterhead">
+        <div class="agency">TENNESSEE HIGHWAY PATROL — DISTRICT 4</div>
+        <div class="doc-title">INCIDENT REPORT — FATAL COLLISION</div>
+      </div>
+      <div class="doc-fields">
+        <div class="field-row"><span class="label">Incident #</span><span class="value">25-0309-447</span></div>
+        <div class="field-row"><span class="label">Date</span><span class="value">03 / 09 / 2025</span></div>
+        <div class="field-row"><span class="label">Time</span><span class="value">Approx. 02:14 hrs</span></div>
+        <div class="field-row"><span class="label">Location</span><span class="value">SR-96, MP 14.2 EB</span></div>
+        <div class="field-row"><span class="label">Weather</span><span class="value">Clear. Dry pavement.</span></div>
+        <div class="field-row"><span class="label">Reported By</span><span class="value">Passing motorist, 06:47</span></div>
+      </div>
+
+      <div class="doc-section-label">Vehicle</div>
+      <div class="doc-body">
+        <p>2024 AUDI RS7 SEDAN. Single occupant. Vehicle departed roadway approximately 60 feet east of milepost 14.2, struck a stand of oak at speed estimated by reconstruction at 78–84 MPH. No skid marks observed on pavement prior to departure point. Vehicle came to rest at base of embankment, oriented north-northeast, frame intrusion into driver compartment.</p>
+      </div>
+
+      <div class="doc-section-label">Driver</div>
+      <div class="doc-body">
+        <p>WHITMORE, JONATHAN A., 28, M, residence Belle Meade, Davidson County. Pronounced deceased at scene by responding EMS at 07:11. No passengers. No second vehicle.</p>
+      </div>
+
+      <div class="doc-section-label">Preliminary Findings</div>
+      <div class="doc-body">
+        <p>No witnesses to incident. No security cameras along this section of roadway. Toxicology pending at time of filing; subsequent panel returned NEGATIVE for alcohol and common impairment substances. Recovered mobile device damaged beyond on-scene examination.</p>
+        <p>Investigator determined cause as DRIVER ERROR, FAILURE TO MAINTAIN LANE. Probable fatigue. Case closed pending toxicology.</p>
+        <p>Subsequent inquiries from private parties referred to PIO. No reopening.</p>
+      </div>
+
+      <p style="margin-top:2rem; font-family: var(--typewriter); font-size: 0.75rem; color: var(--ink-soft);">Filing Officer: Sgt. M. Holcomb, Badge 2114 · Filed 03/12/2025</p>
+    </div>
+  `;
+}
+
+function renderCoroner() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-letterhead">
+        <div class="agency">OFFICE OF THE MEDICAL EXAMINER — DAVIDSON COUNTY</div>
+        <div class="doc-title">AUTOPSY REPORT — EXTRACT</div>
+      </div>
+      <div class="doc-fields">
+        <div class="field-row"><span class="label">Decedent</span><span class="value">WHITMORE, JONATHAN A.</span></div>
+        <div class="field-row"><span class="label">Case #</span><span class="value">ME-25-1442</span></div>
+        <div class="field-row"><span class="label">Date of Exam</span><span class="value">03 / 09 / 2025</span></div>
+        <div class="field-row"><span class="label">Manner</span><span class="value">Pending (Accidental)</span></div>
+      </div>
+
+      <div class="doc-section-label">Cause of Death</div>
+      <div class="doc-body">
+        <p>Blunt force trauma consistent with high-speed vehicular collision. Massive internal injuries. Time of death estimated 02:00 — 02:30 based on lividity and core temperature at scene.</p>
+      </div>
+
+      <div class="doc-section-label">External Examination — Selected Findings</div>
+      <div class="doc-body">
+        <p>Multiple contusions and abrasions consistent with restraint and impact. Severe right-side dominance of injuries, consistent with vehicle orientation at impact.</p>
+        <p><strong>Point 3 — Forearms, bilateral.</strong> Linear contusions, dorsal aspect, both forearms. Pattern atypical for steering wheel deployment alone. Width and orientation suggest secondary contact of unknown origin. Reviewer suggests further investigation; not pursued by referring agency.</p>
+        <p><strong>Point 7 — Cervical region.</strong> Soft tissue findings inconsistent with seatbelt loading vector reported in vehicle reconstruction. Position of bruising not explained by recorded collision dynamics.</p>
+      </div>
+
+      <div class="doc-section-label">Toxicology</div>
+      <div class="doc-body">
+        <p>Standard panel: NEGATIVE.</p>
+        <p>Expanded panel including sedatives, benzodiazepines, sleep-cycle agents: NEGATIVE.</p>
+      </div>
+
+      <div class="doc-section-label">Reviewer Note</div>
+      <div class="doc-body">
+        <p>Findings at Points 3 and 7 are unexplained by available accident reconstruction. Recommended supplemental investigation. No supplemental investigation conducted.</p>
+        <span class="hand-note">— These two findings don't fit a single impact. Someone fought before the crash. — DC</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderNews() {
+  return `
+    <div class="paper news-clipping">
+      <div class="news-masthead">
+        <div class="name">The Tennessean</div>
+        <div class="date">TUESDAY, MARCH 11, 2025 · MIDDLE TENNESSEE EDITION</div>
+      </div>
+      <h2 class="news-headline">Whitmore Investments Heir Killed in Late-Night Crash</h2>
+      <div class="news-subhead">Family of the late Jonathan A. Whitmore, 28, asks for privacy as the firm vows continuity.</div>
+      <div class="news-byline">By T. Caldwell · Staff Reporter</div>
+      <div class="news-body">
+        <p>Jonathan Andrew Whitmore, 28, son of Whitmore Investments chief executive James Whitmore and chief operating officer Elizabeth Whitmore, died early Sunday morning after the vehicle he was driving left a rural state highway in eastern Davidson County. The Tennessee Highway Patrol said no other vehicle was involved.</p>
+        <p>Mr. Whitmore had served as Director of Special Projects at the firm since 2022 and was widely regarded as the family's next-generation steward of the company his grandfather, Charles Whitmore, founded in 1974.</p>
+        <p>In a statement issued through a family spokesperson, Mr. and Mrs. Whitmore asked that the family be allowed to grieve in private. The statement affirmed continuity of operations and confirmed that the firm's leadership structure remains unchanged.</p>
+        <p>Mr. Whitmore is survived by his parents, his grandfather, and a younger sister.</p>
+        <p>A private memorial is planned for later this week. The family has asked that contributions in his memory be directed to the public library system of greater Nashville, where Mr. Whitmore had served quietly on the board of trustees since 2023.</p>
+      </div>
+      <p style="font-family: var(--typewriter); font-size: 0.7rem; margin-top: 1rem; color: var(--ink-soft);">— page 4A —</p>
+      <span class="hand-note">Statement issued less than 18 hours after the crash. Drafted before family was officially notified per THP timeline. — DC</span>
+    </div>
+  `;
+}
+
+function renderVoicemail() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-stamp tl">EVIDENCE</div>
+      <div class="doc-letterhead">
+        <div class="agency">VOICEMAIL TRANSCRIPT — INDEPENDENT RECOVERY</div>
+        <div class="doc-title">CALLER: J. WHITMORE → D. CRUZ</div>
+      </div>
+      <div class="doc-fields">
+        <div class="field-row"><span class="label">Date</span><span class="value">03 / 08 / 2025</span></div>
+        <div class="field-row"><span class="label">Time</span><span class="value">23:47:31 CST</span></div>
+        <div class="field-row"><span class="label">Duration</span><span class="value">02:14</span></div>
+        <div class="field-row"><span class="label">Recipient Loc.</span><span class="value">Atlanta, GA (outgoing)</span></div>
+      </div>
+
+      <div class="doc-section-label">Transcript</div>
+      <div class="doc-body" style="font-style: italic;">
+        <p>[Static. Sound of a car door closing in the background of recording.]</p>
+        <p>"Cruz. It's Jonathan. I know it's late. I need to tell you something and I need you to hear it as a professional first and a friend second."</p>
+        <p>[Pause. Two seconds.]</p>
+        <p>"I've been working on something at the firm. I've found a pattern in the books. It goes back roughly six years. It leads somewhere I haven't been ready to say out loud."</p>
+        <p>"I think I'm in front of it now. I think they know I know. I'm not asking you to do anything yet. I just need you to be reachable tomorrow morning. I'm coming to see you. I'll explain in person. There's something else too."</p>
+        <p>"If anything happens to me before we talk, the package I sent you last week is the start of it. There are two voice memos in there. There will be a third. I'm recording it tonight."</p>
+        <p>"Take care of yourself, Cruz. Pick up when I call. I'll see you tomorrow."</p>
+        <p>[End of message.]</p>
+      </div>
+
+      <div class="doc-section-label">Notes</div>
+      <div class="doc-body">
+        <span class="hand-note">He never called the next morning. He was dead by 2:30 AM. — DC</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderHandwrittenNote() {
+  return `
+    <div class="paper doc-page" style="background: transparent; box-shadow:none; padding: 1rem;">
+      <div class="legal-pad">
+        <p>Cruz —</p>
+        <p>I'm sorry to put this in your hands.</p>
+        <p>I wouldn't if I had another option.</p>
+        <p>You'll see it once you read what's inside. The numbers. The shells. The names that don't appear in the official record.</p>
+        <p>I built it as quietly as I could. I kept her out of it for as long as I could. <span class="underline">She doesn't know.</span></p>
+        <p>If I'm right about what's coming, she will be the one who has to finish it. Keep her alive long enough to.</p>
+        <p>I'll owe you forever.</p>
+        <p style="margin-top:2rem; font-size: 1.8rem;">— J.</p>
+      </div>
+      <p style="text-align:center; font-family: var(--typewriter); font-size: 0.75rem; color: rgba(240,220,180,0.7); margin-top: 1.5rem;">
+        Note found inside courier package received by D. Cruz, March 2, 2025. Original in evidence.
+      </p>
+    </div>
+  `;
+}
+
+function renderPhoneLog() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-letterhead">
+        <div class="agency">CARRIER CALL LOG — SUBJECT LINE</div>
+        <div class="doc-title">J. WHITMORE — FINAL 72 HOURS</div>
+      </div>
+
+      <p class="doc-body" style="margin-bottom:0.5rem;">Outgoing &amp; incoming calls, subject line. Period 03/06 00:00 — 03/09 02:14. Carrier-issued. Highlighted entries selected for review.</p>
+
+      <table class="call-log">
+        <thead>
+          <tr><th>Date / Time</th><th>Direction</th><th>Other Party</th><th>Duration</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>03/06 09:14</td><td>OUT</td><td>(615) 555-0140 — C. Whitmore</td><td>43:08</td><td>Grandfather. Long call.</td></tr>
+          <tr><td>03/06 14:22</td><td>IN</td><td>(615) 555-0186 — E. Whitmore</td><td>02:11</td><td>Mother.</td></tr>
+          <tr class="flagged"><td>03/07 11:09</td><td>OUT</td><td>(202) 555-0177 — Hayes Caldwell</td><td>27:42</td><td><span class="highlight-tag">FED CONTACT</span></td></tr>
+          <tr><td>03/07 18:30</td><td>OUT</td><td>(615) 555-0140 — C. Whitmore</td><td>08:21</td><td>Grandfather. Followup.</td></tr>
+          <tr class="flagged"><td>03/08 08:45</td><td>IN</td><td>(615) 555-0186 — E. Whitmore</td><td>00:46</td><td><span class="highlight-tag">UNDER ONE MINUTE</span></td></tr>
+          <tr><td>03/08 16:11</td><td>OUT</td><td>(615) 555-0124 — Office Direct</td><td>03:55</td><td>Office line.</td></tr>
+          <tr class="flagged"><td>03/08 22:30</td><td>IN</td><td>(615) 555-0186 — E. Whitmore</td><td>00:00</td><td><span class="highlight-tag">DECLINED</span></td></tr>
+          <tr class="flagged"><td>03/08 23:47</td><td>OUT</td><td>(912) 555-0103 — D. Cruz</td><td>02:14</td><td><span class="highlight-tag">VOICEMAIL — see transcript</span></td></tr>
+          <tr><td>03/09 00:22</td><td>OUT</td><td>(202) 555-0177 — Hayes Caldwell</td><td>00:00</td><td>No answer.</td></tr>
+          <tr class="flagged"><td>03/09 01:53</td><td>IN</td><td>UNKNOWN — burner profile</td><td>00:38</td><td><span class="highlight-tag">21 MIN BEFORE INCIDENT</span></td></tr>
+          <tr><td>03/09 02:14</td><td>—</td><td>—</td><td>—</td><td>SUBJECT INCIDENT.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="doc-section-label">Reviewer Note</div>
+      <div class="doc-body">
+        <span class="hand-note">The 1:53 AM call from a burner profile is what pulled him to the road. He never told me about it. He left after he took it. — DC</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderPhoto() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-stamp tr">KEY EVIDENCE</div>
+      <div class="doc-letterhead">
+        <div class="agency">SURVEILLANCE IMAGE — INDEPENDENT RECOVERY</div>
+        <div class="doc-title">WHITMORE INVESTMENTS — NORTH LOBBY</div>
+      </div>
+      <div class="doc-fields">
+        <div class="field-row"><span class="label">Captured</span><span class="value">02 / 26 / 2025 · 11:41</span></div>
+        <div class="field-row"><span class="label">Source</span><span class="value">Building lobby, public-area camera</span></div>
+        <div class="field-row"><span class="label">Subject</span><span class="value">Unidentified male, est. 6'2", dark suit</span></div>
+        <div class="field-row"><span class="label">Recovery</span><span class="value">Via Witness B, internal access</span></div>
+      </div>
+
+      <div class="polaroid">
+        <div class="photo-area"></div>
+        <div class="caption">"The third party" — Day 11</div>
+      </div>
+
+      <div class="doc-section-label">D. Cruz Note</div>
+      <div class="doc-body">
+        <p>Subject entered the building on 02/26 at 11:41 AM. He met with E. Whitmore and J. Whitmore in the executive conference room. Meeting lasted 47 minutes. Subject left through the parking garage. He does not appear in any official visitor log.</p>
+        <p>I spent four hours running facial signatures against open-source databases before I found him. He is the principal of a private security and consulting firm I'll detail in a separate document. <strong>One confirmed contract in three years.</strong></p>
+        <span class="hand-note">Eleven days before J was killed. He sat across the table from this man. He never wrote it down. He never told anyone. — DC</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderWitnessB() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-stamp tl">PROTECTED</div>
+      <div class="doc-letterhead">
+        <div class="agency">WITNESS STATEMENT — IDENTITY WITHHELD</div>
+        <div class="doc-title">WITNESS B</div>
+      </div>
+      <div class="doc-fields">
+        <div class="field-row"><span class="label">Collected</span><span class="value">03 / 24 / 2025</span></div>
+        <div class="field-row"><span class="label">Location</span><span class="value"><span class="redacted">█████████████</span></span></div>
+        <div class="field-row"><span class="label">Tenure</span><span class="value">31 years, Whitmore Investments</span></div>
+        <div class="field-row"><span class="label">Role</span><span class="value">Senior administrative assistant</span></div>
+      </div>
+
+      <div class="doc-section-label">Statement</div>
+      <div class="doc-body">
+        <p>"I have worked for the family since before Jonathan was born. I am not going to put my name on this. He used to call me by my first name when he passed my desk. He called me by my first name. His mother does not."</p>
+        <p>"In the four weeks before he died, his mother changed her behavior. She started coming in early. She had not done that in eleven years. She would sit in his office when he was not there. She would close the door."</p>
+        <p>"Two weeks before he died she asked me, casually, about his calendar for that weekend. She has never asked me that question in three decades."</p>
+        <p>"I gave Mr. Cruz three documents. I will not say what they were. I left them where he could find them. I do not need to explain how. He never asked. That is why I gave them to him."</p>
+        <p>"The night before Jonathan died, his mother stayed at the office until 11:30 PM. The cleaning crew told me. She had not stayed that late in years. She made a call from the conference room phone, not her cell. I do not know who she called. I was not there. I am telling you what I was told."</p>
+        <p>"He was a good boy. He was a kind man. He called me by my first name."</p>
+      </div>
+
+      <div class="doc-section-label">Investigator Note</div>
+      <div class="doc-body">
+        <span class="hand-note">She gave me Jonathan's calendar copy. That's how I found Day 11. — DC</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderWitnessC() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-letterhead">
+        <div class="agency">WITNESS STATEMENT</div>
+        <div class="doc-title">CHARLES WHITMORE — FOUNDER</div>
+      </div>
+      <div class="doc-fields">
+        <div class="field-row"><span class="label">Collected</span><span class="value">04 / 02 / 2025 (1st sitting)</span></div>
+        <div class="field-row"><span class="label">2nd Sitting</span><span class="value">04 / 11 / 2025</span></div>
+        <div class="field-row"><span class="label">Location</span><span class="value">Private residence, Belle Meade</span></div>
+        <div class="field-row"><span class="label">Witness DOB</span><span class="value">1944</span></div>
+      </div>
+
+      <div class="doc-section-label">Statement — First Sitting</div>
+      <div class="doc-body">
+        <p>"My grandson came to me four weeks before he died. He asked me about the governance protections written into the founding documents of this company. He asked about the Founder Review clause specifically. He had read it three times. He wanted to be sure he understood it."</p>
+        <p>"I told him what it does. I told him my own father wrote it in 1974 because he had seen what happened to families that built things and let strangers run them. I told him no restructuring of any kind can occur if the question of stability has been raised publicly, unless a blood Whitmore signs off on it. That has always been the rule. It has never been activated."</p>
+        <p>"He listened. He did not tell me why he was asking. He thanked me. He left. I knew."</p>
+      </div>
+
+      <div class="doc-section-label">Statement — Second Sitting</div>
+      <div class="doc-body">
+        <p>"I gave Mr. Cruz the original founding documents. I framed it as a security consultation. I am not sorry. I knew what he would compare them to. I knew what he would find."</p>
+        <p>"My son did not build this company. My daughter-in-law did not build this company. They have spent thirty years making decisions inside it that I would not have made. I do not say this lightly. I have watched and I have said nothing because saying something costs the family. Today the family costs me my grandson. I am done watching."</p>
+        <p>"You ask me if I think she had him killed. I will not answer that question yet. I will tell you this. She was not surprised when he died. She is not surprised by very many things. That night was not one of them."</p>
+      </div>
+    </div>
+  `;
+}
+
+function renderCease() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-stamp tr">INTENT</div>
+      <div class="doc-letterhead">
+        <div class="agency">REDACTED, PLLC — COUNSEL TO WHITMORE INVESTMENTS</div>
+        <div class="doc-title">CEASE &amp; DESIST</div>
+      </div>
+      <div class="doc-fields">
+        <div class="field-row"><span class="label">To</span><span class="value">DAMIEN CRUZ, PRIVATE SECURITY</span></div>
+        <div class="field-row"><span class="label">From</span><span class="value">Counsel for Whitmore Investments</span></div>
+        <div class="field-row"><span class="label">Dated</span><span class="value">04 / 14 / 2025</span></div>
+        <div class="field-row"><span class="label">Delivery</span><span class="value">Hand courier. No postage.</span></div>
+      </div>
+
+      <div class="doc-section-label">Notice of Termination &amp; Restriction</div>
+      <div class="doc-body">
+        <p>Effective immediately, all current and prospective contractual relationships between you and Whitmore Investments, its officers, affiliates, vendors, and any party with material connection to the Whitmore name are TERMINATED.</p>
+        <p>You are further notified that any continuation of activities you have undertaken purporting to "investigate" the death of Jonathan A. Whitmore, the financial operations of Whitmore Investments, or the conduct of any officer thereof shall be construed as tortious interference with business operations, and shall be answered with the full available remedies of state and federal courts.</p>
+        <p>Your access to all premises owned or leased by the firm is revoked. Your access to any party retaining the firm's services shall be similarly revoked as those parties are advised of this notice.</p>
+      </div>
+
+      <div class="doc-section-label">D. Cruz Note</div>
+      <div class="doc-body">
+        <p>This letter is not a legal threat. It is a test. There is no signed contract between me and Whitmore Investments. I was retained verbally. She knows that. She knows there is nothing to terminate.</p>
+        <p>What she is doing is checking whether the right amount of official language directed at a man without institutional backing will make me walk away.</p>
+        <span class="hand-note">She is afraid of what I am building. The letter is the evidence she is afraid. She put it in writing. — DC</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderShellDiagram() {
+  return `
+    <div class="paper doc-page">
+      <div class="doc-letterhead">
+        <div class="agency">INVESTIGATOR HAND-DRAWN — D. CRUZ</div>
+        <div class="doc-title">SHELL COMPANY NETWORK · RECONSTRUCTED</div>
+      </div>
+
+      <svg class="network-svg" viewBox="0 0 600 380" xmlns="http://www.w3.org/2000/svg">
+        <!-- WI top node -->
+        <rect x="220" y="20" width="160" height="48" class="node-box"/>
+        <text x="300" y="42" text-anchor="middle" style="font-weight:700;">WHITMORE</text>
+        <text x="300" y="58" text-anchor="middle">INVESTMENTS</text>
+
+        <!-- Connectors -->
+        <path d="M 280 68 Q 280 110 130 130" class="connector"/>
+        <path d="M 300 68 L 300 130" class="connector"/>
+        <path d="M 320 68 Q 320 110 470 130" class="connector"/>
+
+        <!-- 3 shells -->
+        <rect x="60" y="130" width="150" height="48" class="node-box"/>
+        <text x="135" y="152" text-anchor="middle">SHELL ENTITY A</text>
+        <text x="135" y="168" text-anchor="middle" style="font-size:10px;">"Briar Holdings"</text>
+
+        <rect x="225" y="130" width="150" height="48" class="node-box"/>
+        <text x="300" y="152" text-anchor="middle">SHELL ENTITY B</text>
+        <text x="300" y="168" text-anchor="middle" style="font-size:10px;">"Crestline Mgmt."</text>
+
+        <rect x="395" y="130" width="150" height="48" class="node-box"/>
+        <text x="470" y="152" text-anchor="middle">SHELL ENTITY C</text>
+        <text x="470" y="168" text-anchor="middle" style="font-size:10px;">"Northbay Group"</text>
+
+        <!-- Connectors down -->
+        <path d="M 135 178 Q 135 220 300 240" class="connector-suspect"/>
+        <path d="M 300 178 L 300 240" class="connector-suspect"/>
+        <path d="M 470 178 Q 470 220 300 240" class="connector-suspect"/>
+
+        <!-- Sec firm -->
+        <rect x="200" y="240" width="200" height="60" class="node-box node-suspect"/>
+        <text x="300" y="265" text-anchor="middle" style="font-weight:700;">PRIVATE SECURITY FIRM</text>
+        <text x="300" y="282" text-anchor="middle" style="font-size:11px;">One prior contract — sealed.</text>
+
+        <!-- Below -->
+        <path d="M 300 300 L 300 330" class="connector-suspect"/>
+        <rect x="180" y="330" width="240" height="40" class="node-box node-suspect"/>
+        <text x="300" y="354" text-anchor="middle" style="font-weight:700; fill:#8a1c1c;">"THE THIRD PARTY"</text>
+      </svg>
+
+      <div class="doc-section-label">Reconstruction Notes</div>
+      <div class="doc-body">
+        <p>Whitmore Investments has — on paper — no relationship with the firm at the bottom of this diagram. Underneath the paper, money moved from Whitmore-controlled accounts through three holding entities into the firm's operating account at three different times in the past 18 months. The largest transfer is dated <strong>02 / 18 / 2025 — nineteen days before Jonathan died.</strong></p>
+        <p>The shell entities are not publicly tied to E. Whitmore. They are tied to her through signature authority on three accounts at two regional banks. Witness B provided the account confirmation. C. Whitmore confirmed the original founding documents establishing E. Whitmore's signature authority predate the shell registration. I have the paper.</p>
+        <p>The private security firm has one prior confirmed contract in the past three years. The contract is sealed. The firm's principal is the man in the Day 11 photograph.</p>
+        <span class="hand-note">This is the architecture. Voice memo 3 narrates it in his own voice. — DC</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderTimeline() {
+  return `
+    <div class="paper doc-page" style="background:transparent; box-shadow:none; padding: 1rem;">
+      <div class="legal-pad">
+        <p style="font-size:1.7rem;">42-DAY TIMELINE — DC</p>
+
+        <p><span class="underline">DAY 0</span> · Atlanta. Carmen's house. 11:47 PM. J calls. Says he found something. Won't say what. Sends package next morning.</p>
+
+        <p><span class="underline">DAY 1–6</span> · J dies on Day 1. Family puts statement out Day 2 before THP officially notifies. Funeral Day 5.</p>
+
+        <p><span class="underline">DAY 8</span> · Hired by E. Whitmore as "protection" for J's sister. The girl doesn't know what's coming. I don't tell her.</p>
+
+        <p><span class="underline">DAY 11</span> · Sweep townhouse. 3 devices. Living room camera. Kitchen audio. My room audio. <span class="scratch">Disable</span> Leave all. Feed them.</p>
+
+        <p><span class="underline">DAY 14</span> · Marcus Webb starts forensic on the shells. Charges me out of pocket. He doesn't ask. That's why.</p>
+
+        <p><span class="underline">DAY 19</span> · Witness B leaves first envelope on my driver's seat. No note. Original founding docs.</p>
+
+        <p><span class="underline">DAY 22</span> · Charles W. agrees to talk. Says nothing useful. Says everything by saying nothing.</p>
+
+        <p><span class="underline">DAY 26</span> · Find J's calendar copy. Cross-reference. Day 11 meeting surfaces. Spend 4 hrs on the photo.</p>
+
+        <p><span class="underline">DAY 27</span> · Call Hayes. "I know." Two words.</p>
+
+        <p><span class="underline">DAY 33</span> · Charles 2nd sitting. Hands over founding docs. Says he's done watching.</p>
+
+        <p><span class="underline">DAY 36</span> · Cease &amp; desist arrives. 7:14 AM. She is afraid.</p>
+
+        <p><span class="underline">DAY 42</span> · Today. The file is built. Handing it to the analyst.</p>
+
+        <p style="margin-top:1.5rem; font-size:1.8rem;">She did it. He moved everything to his sister before she could. Now we finish what he started.</p>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// ACCUSATION
+// ============================================================
+function openAccuse() {
+  document.getElementById('accuse-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  document.querySelectorAll('.accuse-option').forEach(b => b.classList.remove('selected'));
+  state.selections = { verdict: null, who: null, why: null, how: null };
+}
+
+function closeAccuse() {
+  document.getElementById('accuse-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.accuse-options').forEach(group => {
+  const q = group.getAttribute('data-q');
+  group.addEventListener('click', (e) => {
+    const btn = e.target.closest('.accuse-option');
+    if (!btn) return;
+    group.querySelectorAll('.accuse-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.selections[q] = btn.getAttribute('data-val');
+  });
+});
+
+function submitAccusation() {
+  const s = state.selections;
+  if (!s.verdict || !s.who || !s.why || !s.how) {
+    alert('Pick one option for each of the four questions before submitting.');
+    return;
+  }
+
+  const correct = {
+    verdict: 'homicide',
+    who: 'elizabeth',
+    why: 'fraud',
+    how: 'thirdparty'
+  };
+
+  const wrong = [];
+  if (s.verdict !== correct.verdict) wrong.push({ q: 'verdict', picked: s.verdict });
+  if (s.who !== correct.who) wrong.push({ q: 'who', picked: s.who });
+  if (s.why !== correct.why) wrong.push({ q: 'why', picked: s.why });
+  if (s.how !== correct.how) wrong.push({ q: 'how', picked: s.how });
+
+  closeAccuse();
+  showSolution(wrong);
+}
+
+// ============================================================
+// SOLUTION REVEAL
+// ============================================================
+function showSolution(wrong) {
+  const modal = document.getElementById('solve-modal');
+  const paper = document.getElementById('solve-paper');
+  const stamp = document.getElementById('solve-stamp');
+  const text = document.getElementById('solve-text');
+  const actions = document.getElementById('solve-actions');
+
+  paper.classList.remove('right', 'wrong');
+
+  if (wrong.length === 0) {
+    paper.classList.add('right');
+    stamp.textContent = 'CASE SOLVED';
+
+    text.innerHTML = `
+      <p><strong>Analyst ${state.playerName || ''}, your read is correct.</strong></p>
+
+      <p>Jonathan Whitmore was killed on March 9, 2025, on an empty Tennessee state highway at 2:14 in the morning. The Tennessee Highway Patrol ruled it a single-vehicle accident and closed the file in seventy-two hours. They were wrong.</p>
+
+      <p><strong>Who.</strong> Elizabeth Whitmore. His mother. Chief Operating Officer of Whitmore Investments. The woman who hired the analyst on Day 8 to "protect" the daughter she was lining up next.</p>
+
+      <p><strong>Why.</strong> Jonathan had spent six months tracing a financial fraud running through three shell companies under her signature authority. He had built the case quietly and was preparing to move on it. The voice memo he recorded the night he died traces the entire architecture in his own words. He was hours from handing it to federal contact Hayes Caldwell when the burner call pulled him to the road.</p>
+
+      <p><strong>How.</strong> Elizabeth retained a private security and consulting firm through the shell company network. The firm's principal — the man photographed in the Whitmore Investments lobby eleven days before Jonathan's death — has one prior confirmed contract in three years. The contract is sealed. The bruising the coroner flagged at Points 3 and 7 is the evidence the crash was not the cause of death. The crash was the cover.</p>
+
+      <p>The case is now headed where it has always been headed. Federal indictment. Forensic disclosure. The room where Jonathan's sister will stand at the head of the table.</p>
+
+      <p><strong>You were right. Cruz is moving.</strong></p>
+    `;
+
+    actions.innerHTML = `
+      <div class="book-cta-block">
+        <div class="label">◇ THE STORY CONTINUES</div>
+        <div class="title">Read what happens when Damien hands the file to Madeline. The room she walks into. The man who walks in behind her.</div>
+        <div class="btns">
+          <a href="#" class="btn red">Read Landed on You</a>
+          <button class="btn ghost" onclick="restart()">↻ Replay the Investigation</button>
+        </div>
+      </div>
+    `;
+  } else {
+    paper.classList.add('wrong');
+    stamp.textContent = 'INCOMPLETE';
+
+    const reasonsByQ = {
+      verdict: {
+        accident: 'The verdict needs another look. The coroner flagged bruising at Points 3 and 7 that the crash dynamics cannot explain. The phone log shows a burner call to the victim 21 minutes before the incident. The official ruling was reached in 72 hours without the supplemental investigation the medical examiner recommended.'
+      },
+      who: {
+        james: 'James Whitmore is afraid of something. Witnesses and observations suggest he is afraid of his wife, not the investigation. He is complicit, not the principal.',
+        charles: 'Charles Whitmore is the source of the original founding documents and the Founder Review clause. He is providing the evidence, not concealing it.',
+        hargrove: 'Hargrove is a board loyalist, not a principal. He has no signature authority on the shell entities.',
+        hayes: 'Hayes Caldwell is federal. Jonathan called him directly 27 hours before the incident. He has been building the parallel case from the inside.',
+        unknown: 'The evidence is more than sufficient. Re-read the shell company diagram, the cease-and-desist, and Witness B.'
+      },
+      why: {
+        succession: 'Succession is a downstream effect, not the motive. Jonathan was moving controlling interest to his sister regardless of who ran the company. The motive lives one level deeper.',
+        personal: 'No witness, statement, or document points to a personal dispute. The motive is institutional.',
+        blackmail: 'No evidence of non-financial leverage exists in this file. The financial trail is documented.'
+      },
+      how: {
+        hands: 'No witness, statement, or evidence places any family member at the scene of the incident.',
+        contract: 'The financial trail shows a corporate structure, not a direct contract. Three shell entities sit between the source and the operator.',
+        poison: 'Toxicology returned negative on standard and expanded panels. The bruising flagged by the coroner is not consistent with post-mortem staging.'
+      }
+    };
+
+    const reasons = wrong.map(w => reasonsByQ[w.q] && reasonsByQ[w.q][w.picked]).filter(Boolean);
+
+    let html = '<p><strong>Cruz reads your findings twice. He files them. He sends them back with notes.</strong></p>';
+    html += '<p>Your read is partly right and partly wrong. He is not handing this to her yet. He needs you to look again.</p>';
+
+    if (reasons.length) {
+      html += '<div class="review-list"><div class="review-list-label">D. CRUZ NOTES ON YOUR FINDINGS</div><ul>';
+      reasons.forEach(r => { html += '<li>' + r + '</li>'; });
+      html += '</ul></div>';
+    }
+
+    html += '<p>Re-read the documents he flagged. Then resubmit.</p>';
+    text.innerHTML = html;
+
+    actions.innerHTML = `
+      <button class="btn red" onclick="closeSolution()">Return to the File</button>
+    `;
+  }
+
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
+  modal.scrollTop = 0;
+}
+
+function closeSolution() {
+  document.getElementById('solve-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function restart() {
+  state.viewed = new Set();
+  state.selections = { verdict: null, who: null, why: null, how: null };
+  closeSolution();
+  document.getElementById('screen-desk').classList.remove('active');
+  document.getElementById('screen-title').classList.add('active');
+  updateReviewedCounter();
+  window.scrollTo(0, 0);
+}
+
+// ============================================================
+// INSTRUCTIONS
+// ============================================================
+function openInstructions() {
+  document.getElementById('instructions-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('instructions-modal').scrollTop = 0;
+}
+function closeInstructions() {
+  document.getElementById('instructions-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+// ============================================================
+// HINT SYSTEM — progressive nudges from Cruz
+// ============================================================
+const hintLibrary = {
+  verdict: [
+    "The coroner had questions. Read his report twice.",
+    "Points three and seven. Forearms and cervical region. Neither fits a steering wheel impact at that speed.",
+    "Someone fought him before the crash. The crash is the cover. Not the cause."
+  ],
+  who: [
+    "Two people in this file had both motive and access. Only one had both AND the willingness to spend money to handle it.",
+    "Witness B told us who was at the office until 11:30 PM the night before. That same person made a call from the conference room phone instead of her cell.",
+    "Signature authority on the shell entities sits with one person. The architecture diagram traces it. The cease-and-desist confirms she is afraid of what I built."
+  ],
+  why: [
+    "Jonathan said it on the voicemail. 'A pattern in the books.' He was about to expose something.",
+    "Look at the dates. The largest shell company transfer is dated nineteen days before he died. The fraud was active. He was hours from handing it to federal.",
+    "Six years of misappropriated funds documented in his voice memo. The voice memo I have not played out loud. The motive is institutional preservation through criminal cover."
+  ],
+  how: [
+    "Whoever did this used distance. Three layers of distance, specifically.",
+    "The Day 11 photograph shows the operator. One prior contract in three years. He is not random. He is contracted.",
+    "Three shell companies. One private security firm. The third party in the photo is the operator. Money moved from her signature authority through the holding entities to his firm. The accident is the firm's work product."
+  ]
+};
+
+const hintState = { verdict: 0, who: 0, why: 0, how: 0 };
+
+function openHints() {
+  document.getElementById('hints-modal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  document.getElementById('hints-modal').scrollTop = 0;
+}
+function closeHints() {
+  document.getElementById('hints-modal').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function revealHint(category) {
+  const current = hintState[category];
+  const hints = hintLibrary[category];
+  if (current >= hints.length) return;
+
+  const list = document.getElementById('hints-' + category);
+  const nudge = document.createElement('div');
+  nudge.className = 'hint-revealed';
+  nudge.textContent = '"' + hints[current] + '"';
+  list.appendChild(nudge);
+
+  hintState[category] = current + 1;
+  const newCount = hintState[category];
+  document.getElementById('lvl-' + category).textContent = newCount + ' / 3 revealed';
+
+  const btn = document.getElementById('btn-' + category);
+  if (newCount >= hints.length) {
+    btn.disabled = true;
+    btn.textContent = 'All nudges revealed';
+  } else if (newCount === 1) {
+    btn.textContent = 'Reveal next nudge';
+  } else if (newCount === 2) {
+    btn.textContent = 'Reveal final nudge';
+  }
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('doc-modal').classList.contains('active')) closeDoc();
+    else if (document.getElementById('accuse-modal').classList.contains('active')) closeAccuse();
+    else if (document.getElementById('solve-modal').classList.contains('active')) closeSolution();
+    else if (document.getElementById('instructions-modal').classList.contains('active')) closeInstructions();
+    else if (document.getElementById('hints-modal').classList.contains('active')) closeHints();
+  }
+});
+</script>
+</body>
+</html>
